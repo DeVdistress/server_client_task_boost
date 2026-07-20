@@ -117,7 +117,7 @@ struct SerDes
             is.read(reinterpret_cast<char*>(&true_total_size), sizeof(true_total_size));
             total_size += sizeof(total_size);
 
-            return true_total_size - total_size;
+            return true_total_size;
         }
         else 
         {

@@ -100,27 +100,16 @@ struct MyClient
 					// If we haven't read the total size yet
 					if (total_size == 0 && buf_r.size() >= (sizeof(SerDes::TypeCmd) + sizeof(size_t)))
 					{
-						// Read header to get total size
-						std::istream is(&buf_r);
-						size_t my_cmd;
-						is.read(reinterpret_cast<char*>(&my_cmd), sizeof(my_cmd));
-						response_cmd = static_cast<SerDes::TypeCmd>(my_cmd);
-						is.read(reinterpret_cast<char*>(&total_size), sizeof(total_size));
-						
-						// Remove header from buffer
-						buf_r.consume(sizeof(SerDes::TypeCmd) + sizeof(size_t));
+
+						// Read and Deserialize header to get total size
+						total_size = SerDes::deserialize(buf_r, dir, response_cmd);
 					}
 
 					// If we have the full message
 					if (total_size > 0 && buf_r.size() >= total_size)
-					{
-						// Read the rest of the data into a separate buffer for deserialization
-						boost::asio::streambuf temp_buf;
-						std::ostream os(&temp_buf);
-						os << &buf_r;
-						
+					{	
 						// Deserialize the complete message
-						SerDes::deserializeN(temp_buf, dir, response_cmd);
+						SerDes::deserializeN(buf_r, dir, response_cmd);
 						
 						std::cout << "get list of dir = '" << dir.first << "'" << std::endl;
 						std::cout << "--------------------" << std::endl;
@@ -129,6 +118,7 @@ struct MyClient
 						
 						// Clear the read buffer
 						buf_r.consume(buf_r.size());
+						total_size = 0;
 						break;
 					}
 					
