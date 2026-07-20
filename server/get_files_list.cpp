@@ -6,7 +6,7 @@ bool GetFilesList::exploreFolder(const std::string& name)
 {
     MY_LOCKER_MUTEX
 
-	bool res = false;
+    bool res = false;
     const std::string pathString = name;
     const fs::path path(pathString);
     std::error_code ec;
@@ -17,69 +17,81 @@ bool GetFilesList::exploreFolder(const std::string& name)
     {
         tmp.first = path.string();
 
+        // Check cache before exploring
         if (!this->cash.isValid(tmp.first)) {
-
-            for (auto const& entry : fs::directory_iterator(path)) {
-                FileInfo tmp_f_i;
-                getFileStatus(entry.path(), tmp_f_i);
-                tmp.second.emplace_back(std::move(tmp_f_i));
+            try {
+                for (auto const& entry : fs::directory_iterator(path)) {
+                    FileInfo tmp_f_i;
+                    getFileStatus(entry.path(), tmp_f_i);
+                    tmp.second.emplace_back(std::move(tmp_f_i));
+                }
+                this->cash.setList(tmp);
             }
-
-            this->cash.setList(tmp);
+            catch (const std::exception& e) {
+                std::cerr << "Error exploring directory: " << e.what() << std::endl;
+                return false;
+            }
         }
-        //HumanReadable{fs::file_size(p)}
         res = true;
     }
 
     if (ec)
     {
-        std::cerr << "Error in is_directory: " << ec.message();
-        std::cout << "Error in is_directory: " << ec.message();
+        std::cerr << "Error in is_directory: " << ec.message() << std::endl;
+        std::cout << "Error in is_directory: " << ec.message() << std::endl;
+        res = false;
     }
-	return res;
+    return res;
 }
 
 bool GetFilesList::getFilesList(const std::string& name, DirListType& out_list)
 {
-	bool res = false;
+    bool res = false;
+    
+    // Explore folder (already has lock)
     res = exploreFolder(name);
     
-    MY_LOCKER_MUTEX
-
     if (res) {
+        MY_LOCKER_MUTEX
         out_list.first = name;
         res = cash.getList(out_list);
     }
-	return res;
+    return res;
 }
 
 bool GetFilesList::getFileStatus(const fs::path& name, FileInfo& f)
-{	
+{   
     bool res = false;
 
-    fs::file_status s = fs::status(name);
+    try {
+        fs::file_status s = fs::status(name);
 
-    if (fs::is_regular_file(s)){ 
-        f.enum_type = FileInfo::TypeFile::file;
-        f.size_of_file = fs::file_size(name);
-        f.name = name.filename().string();      
-    }
-    else if (fs::is_directory(s)) {
-        f.enum_type = FileInfo::TypeFile::dir;
-        f.name = name.filename().string();
-    }
-    else if (fs::is_symlink(s)) {
-        f.enum_type = FileInfo::TypeFile::symlink;
-        f.name = name.filename().string();
-    }
-    else {
-        f.enum_type = FileInfo::TypeFile::unknown;
-    }
+        if (fs::is_regular_file(s)){ 
+            f.enum_type = FileInfo::TypeFile::file;
+            f.size_of_file = fs::file_size(name);
+            f.name = name.filename().string();      
+        }
+        else if (fs::is_directory(s)) {
+            f.enum_type = FileInfo::TypeFile::dir;
+            f.name = name.filename().string();
+        }
+        else if (fs::is_symlink(s)) {
+            f.enum_type = FileInfo::TypeFile::symlink;
+            f.name = name.filename().string();
+        }
+        else {
+            f.enum_type = FileInfo::TypeFile::unknown;
+            f.name = name.filename().string();
+        }
 
-    f.type = FileInfo::getFileTypeString(f.enum_type);
-
-    //if (!fs::exists(s)) std::cout << " does not exist\n";
-	return res;
+        f.type = FileInfo::getFileTypeString(f.enum_type);
+        res = true;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error getting file status for " << name << ": " << e.what() << std::endl;
+    }
+    
+    return res;
 }
 
 void GetFilesList::printIt(const DirListType& stuff)
@@ -87,9 +99,10 @@ void GetFilesList::printIt(const DirListType& stuff)
     MY_LOCKER_MUTEX
 
     std::cout << "--------------------" << std::endl;
-    std::cout << stuff.first << std::endl;
+    std::cout << "Directory: " << stuff.first << std::endl;
+    std::cout << "Files: " << stuff.second.size() << std::endl;
 
-    for (auto i : stuff.second) {
+    for (const auto& i : stuff.second) {
         std::cout << "\t" << i.name << " " << i.type;
 
         if (i.enum_type == FileInfo::TypeFile::file)
