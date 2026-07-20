@@ -23,6 +23,8 @@ protected:
 	static std::mutex               g_lock;
 	static std::condition_variable  g_check;
 	static std::atomic<bool>        was_init;
+	static std::once_flag           init_flag;
+
 	SingletonPattern() = default;
 	virtual ~SingletonPattern() = default;
 
@@ -48,3 +50,6 @@ std::condition_variable SingletonPattern<T>::g_check;
 
 template <class T>
 std::atomic<bool>       SingletonPattern<T>::was_init{ false };
+
+template <class T>
+std::once_flag SingletonPattern<T>::init_flag;
