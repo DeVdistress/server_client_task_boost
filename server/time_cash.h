@@ -15,8 +15,8 @@ class TimeCash
 	TimeType time_limit;
 	CashListType list;
 
-	inline bool outOfTime(Clock::time_point& start, Clock::time_point& stop) {
-		return std::chrono::duration_cast<TimeType>(stop - start) <= time_limit;
+	inline bool isOutOfTime(Clock::time_point& start, Clock::time_point& stop) {
+		return std::chrono::duration_cast<TimeType>(stop - start) > time_limit;
 	}
 
 public:

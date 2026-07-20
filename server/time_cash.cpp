@@ -8,7 +8,7 @@ bool TimeCash::isValid(const std::string& key, Clock::time_point time_stamp)
 
 	if (!list.empty()) {
 		auto it = list.find(key);
-		if (it != list.end() && outOfTime(it->second.first, time_stamp))
+		if (it != list.end() && !isOutOfTime(it->second.first, time_stamp))
 			res = true;
 	}
 

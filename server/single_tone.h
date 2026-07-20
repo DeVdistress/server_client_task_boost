@@ -29,9 +29,9 @@ protected:
 public:
 	static T& getInstance() noexcept
 	{
-		if (ptr_instance == nullptr)
+		std::call_once(init_flag, []() {
 			ptr_instance.reset(new T);
-
+		});
 		return *ptr_instance;
 	}
 };
