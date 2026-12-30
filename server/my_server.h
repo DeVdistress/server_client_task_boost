@@ -128,7 +128,7 @@ struct MyServer
         try
         {
             boost::asio::ip::tcp::acceptor a(io_context, tcp::endpoint(tcp::v4(), port));
-            std::cout << "Server listening on port " << port << std::endl;
+            std::cout << "Server is listening on port " << port << std::endl;
             
             for (;;)
             {
