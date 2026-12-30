@@ -66,7 +66,7 @@ struct MyServer
                 // Read the rest of the message
                 boost::asio::streambuf data_buf;
                 bytes_read = boost::asio::read(sock, data_buf, 
-                    boost::asio::transfer_exactly(total_size), 
+                    boost::asio::transfer_exactly(total_size - sizeof(header)),
                     error);
                 
                 if (error)
@@ -77,7 +77,7 @@ struct MyServer
                 
                 // Deserialize the complete message
                 DirListType dir;
-                SerDes::deserializeN(data_buf, dir, cmd);
+                SerDes::deserialize(data_buf, dir, cmd);
                 
                 std::cout << "Received request for dir = '" << dir.first << "'" << std::endl;
                 

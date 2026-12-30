@@ -24,7 +24,7 @@ struct MyClient
     {
 
         while (true) {
-            std::cout << "Enter message: ";
+            std::cout << "Enter directory to view it\n(for example d:\\):\n";
             std::string consol;
             std::cin >> consol;
 
