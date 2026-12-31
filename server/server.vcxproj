@@ -156,6 +156,7 @@
     <ClCompile Include="time_cash.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="async_send_receive_udp.h" />
     <ClInclude Include="file_info.h" />
     <ClInclude Include="get_files_list.h" />
     <ClInclude Include="my_server.h">

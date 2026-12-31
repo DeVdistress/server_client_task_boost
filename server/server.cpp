@@ -5,8 +5,8 @@
 #include "ser_des.h"
 #include "work_with_ip.h"
 
-#define TEST_IS_WORKING
-#define THIS_ONE_HAS_MAIN
+#define TEST_IS_WORKING         (0)
+#define THIS_ONE_HAS_MAIN       (1)
 
 void testGetIp() {
     try {
@@ -51,7 +51,7 @@ void testFileList() {
     GetFilesList::printIt(tmp2);
 }
 
-#if defined(THIS_ONE_HAS_MAIN)
+#if defined(THIS_ONE_HAS_MAIN) && (THIS_ONE_HAS_MAIN > 0)
     int main(int argc, char* argv[])
     {
         int port = 0;
@@ -59,7 +59,7 @@ void testFileList() {
         // for right print russian without wchar
         SetConsoleOutputCP(CP_UTF8);
 
-    #if defined(TEST_IS_WORKING)
+    #if defined(TEST_IS_WORKING) && (TEST_IS_WORKING > 0)
         testGetIp();
         testFileList();
     #endif

@@ -23,8 +23,7 @@ struct WorkWithIp {
     using IpAndBroadcastType = std::pair<boost::asio::ip::address_v4, boost::asio::ip::address_v4>;
 
     static std::string to_string(const IpAndBroadcastType& p) {
-        return 
-          "ip:" + p.first.to_string() + " => broadcast:" + p.second.to_string();
+        return "ip:" + p.first.to_string() + " => broadcast:" + p.second.to_string();
     }
 
     static unsigned short mask_to_prefix_len(uint32_t mask) {
