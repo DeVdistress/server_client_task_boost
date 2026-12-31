@@ -26,8 +26,9 @@ struct FileInfo
         auto it = enum_strings.find(file_enum);
         return it == enum_strings.end() ? "(unknown)" : it->second;
     }
-
+    size_t size_name;
     std::string name;
+    size_t size_type;
     std::string type;
     FileInfo::TypeFile enum_type;
 	size_t size_of_file = 0;
@@ -50,13 +51,22 @@ struct FileInfo
     {
         char tmp;
         is.get(tmp);
-        is.get(tmp);
         data = static_cast<FileInfo::TypeFile>(tmp);
         return is;
     }
 
     friend std::istream& operator>>(std::istream& is, FileInfo& data) {
-        is >> data.name >> data.type >> data.enum_type;
+        is.read(reinterpret_cast<char*>(&data.size_name), sizeof(data.size_name));
+
+        data.name.resize(data.size_name);
+        is.read(reinterpret_cast<char*>(data.name.data()), data.size_name);
+        
+        is.read(reinterpret_cast<char*>(&data.size_type), sizeof(data.size_type));
+
+        data.type.resize(data.size_type);
+        is.read(reinterpret_cast<char*>(data.type.data()), data.size_type);
+
+        is >> data.enum_type;
         is.read(reinterpret_cast<char*>(&data.size_of_file), sizeof(data.size_of_file));
         return is;
     }

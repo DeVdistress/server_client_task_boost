@@ -24,28 +24,71 @@ struct SerDes
             sizeof(size_t) + wt.first.size();
 
         if (cmd != TypeCmd::request_dir) {
-            total_size += sizeof(size_t) + sizeof(wt.second);
+            total_size += sizeof(size_t);
+            for (size_t i = 0; i < wt.second.size(); ++i) {
+                total_size += sizeof(wt.second[i].size_name) +
+                    wt.second[i].size_name + sizeof(wt.second[i].size_type) +
+                    wt.second[i].size_type + sizeof(wt.second[i].enum_type) +
+                    sizeof(wt.second[i].size_of_file);
+            }
         }
 
         out.write(reinterpret_cast<const char*>(&total_size), sizeof(total_size));
-        
+
         // First size
         size_t first_size = wt.first.size();
         out.write(reinterpret_cast<const char*>(&first_size), sizeof(first_size));
-        
+
         // First
-        out << wt.first << std::endl;
-   
+        out.write(wt.first.c_str(), wt.first.size());
+
         if (cmd != TypeCmd::request_dir) {
             // Second size
             size_t second_size = wt.second.size();
             out.write(reinterpret_cast<const char*>(&second_size), sizeof(second_size));
                         
             // Second
-            out << wt.second << std::endl;
+            if (!wt.second.empty())
+            {
+                for (const auto& elem : wt.second) {
+                    out.write(reinterpret_cast<const char*>(&elem.size_name), sizeof(elem.size_name));
+                    out.write(reinterpret_cast<const char*>(elem.name.data()), elem.size_name);
+                    out.write(reinterpret_cast<const char*>(&elem.size_type), sizeof(elem.size_type));
+                    out.write(reinterpret_cast<const char*>(elem.type.data()), elem.size_type);
+                    out.write(reinterpret_cast<const char*>(&elem.enum_type), sizeof(elem.enum_type));
+                    out.write(reinterpret_cast<const char*>(&elem.size_of_file), sizeof(elem.size_type));
+                }
+            }
         }
 
+        assert(total_size == buf.size());
         return total_size;
+    }
+
+    inline static void deserializeFileInfo(std::istream &is, size_t &total_size, DirListType& wt) {
+        FileInfo tmp;
+
+        is.read(reinterpret_cast<char*>(&tmp.size_name), sizeof(tmp.size_name));
+        total_size += sizeof(tmp.size_name);
+
+        tmp.name.resize(tmp.size_name);
+        is.read(tmp.name.data(), tmp.size_name);
+        total_size += tmp.size_name;
+
+        is.read(reinterpret_cast<char*>(&tmp.size_type), sizeof(tmp.size_type));
+        total_size += sizeof(tmp.size_type);
+
+        tmp.type.resize(tmp.size_type);
+        is.read(tmp.type.data(), tmp.size_type);
+        total_size += tmp.size_type;
+
+        is.read(reinterpret_cast<char*>(&tmp.enum_type), sizeof(tmp.enum_type));
+        total_size += sizeof(tmp.enum_type);
+
+        is.read(reinterpret_cast<char*>(&tmp.size_of_file), sizeof(tmp.size_of_file));
+        total_size += sizeof(tmp.size_of_file);
+
+        wt.second.emplace_back(std::move(tmp));
     }
 
     inline static const size_t deserializeN(boost::asio::streambuf& buf, DirListType& wt, TypeCmd& cmd) {
@@ -56,7 +99,6 @@ struct SerDes
         size_t first_size = 0;
         size_t second_size = 0;
         size_t true_total_size = 0;
-        char tmp;
 
         // Cmd
         is.read(reinterpret_cast<char*>(&my_cmd), sizeof(my_cmd));
@@ -72,9 +114,8 @@ struct SerDes
 
         // First
         wt.first.resize(first_size);
-        is >> wt.first;
+        is.read(wt.first.data(), first_size);
         total_size += wt.first.size();
-        is.get(tmp);
 
         cmd = static_cast<TypeCmd>(my_cmd);
         if (cmd != TypeCmd::request_dir) {
@@ -82,18 +123,11 @@ struct SerDes
             is.read(reinterpret_cast<char*>(&second_size), sizeof(second_size));
             total_size += sizeof(second_size);
 
-            // Second
-            wt.second.resize(second_size);
-            is >> wt.second;
-            total_size += sizeof(wt.second);
-            is.get(tmp);
+            for (size_t i = 0; i < second_size; ++i)
+                deserializeFileInfo(is, total_size, wt);
         }
 
-        if (true_total_size != total_size) {
-            std::cout << "Error true_total_size=" << true_total_size <<
-                "  != total_size=" << total_size << std::endl;
-        }
-
+        assert(true_total_size == total_size);
         return total_size;
     }
 
@@ -105,7 +139,6 @@ struct SerDes
         size_t first_size = 0;
         size_t second_size = 0;
         size_t true_total_size = 0;
-        char tmp;
 
         if (only_cmd_and_size) {
             // Cmd
@@ -127,9 +160,8 @@ struct SerDes
 
             // First
             wt.first.resize(first_size);
-            is >> wt.first;
-            total_size += sizeof(wt.first);
-            is.get(tmp);
+            is.read(wt.first.data(), first_size);
+            total_size += wt.first.size();
 
             cmd = static_cast<TypeCmd>(my_cmd);
             if (cmd != TypeCmd::request_dir) {
@@ -137,11 +169,8 @@ struct SerDes
                 is.read(reinterpret_cast<char*>(&second_size), sizeof(second_size));
                 total_size += sizeof(second_size);
 
-                // Second
-                wt.second.resize(second_size);
-                is >> wt.second;
-                total_size += sizeof(wt.second);
-                is.get(tmp);
+                for (size_t i = 0; i < second_size; ++i)
+                    deserializeFileInfo(is, total_size, wt);
             }
         }
         return total_size;

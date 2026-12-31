@@ -13,18 +13,19 @@ void testFileList() {
     //GetFilesList::printIt(tmp);
     GetFilesList::getInstance().getFilesList("D:/", tmp);
     //GetFilesList::printIt(tmp);
-    GetFilesList::getInstance().getFilesList("C:/boost/boost_1_81_0", tmp);
+    GetFilesList::getInstance().getFilesList("C:/boost/boost_1_93_0", tmp);
     //GetFilesList::printIt(tmp);
-    GetFilesList::getInstance().getFilesList("C:/Python/Python39", tmp);
+    GetFilesList::getInstance().getFilesList("C:/Python/Python315", tmp);
     GetFilesList::printIt(tmp);
 
     boost::asio::streambuf buf;
     SerDes::TypeCmd cmd = SerDes::TypeCmd::request_dir;
+    SerDes::TypeCmd cmd2;
 
 #if(1)
     SerDes::serialize(buf, tmp, cmd);
 
-    SerDes::deserializeN(buf, tmp2, cmd);
+    SerDes::deserializeN(buf, tmp2, cmd2);
     std::cout << "--------------------" << std::endl;
     std::cout << "CMD = " << static_cast<unsigned long long>(cmd) << std::endl;
     GetFilesList::printIt(tmp2);
@@ -32,7 +33,7 @@ void testFileList() {
     cmd = SerDes::TypeCmd::submit_dir;
     SerDes::serialize(buf, tmp, cmd);
 
-    SerDes::deserializeN(buf, tmp2, cmd);
+    SerDes::deserializeN(buf, tmp2, cmd2);
     std::cout << "--------------------" << std::endl;
     std::cout << "CMD = " << static_cast<unsigned long long>(cmd) << std::endl;
     GetFilesList::printIt(tmp2);

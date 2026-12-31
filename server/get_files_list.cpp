@@ -69,22 +69,20 @@ bool GetFilesList::getFileStatus(const fs::path& name, FileInfo& f)
         if (fs::is_regular_file(s)){ 
             f.enum_type = FileInfo::TypeFile::file;
             f.size_of_file = fs::file_size(name);
-            f.name = name.filename().string();      
         }
         else if (fs::is_directory(s)) {
             f.enum_type = FileInfo::TypeFile::dir;
-            f.name = name.filename().string();
         }
         else if (fs::is_symlink(s)) {
             f.enum_type = FileInfo::TypeFile::symlink;
-            f.name = name.filename().string();
         }
         else {
             f.enum_type = FileInfo::TypeFile::unknown;
-            f.name = name.filename().string();
         }
-
+        f.name = name.filename().string();
+        f.size_name = f.name.size();
         f.type = FileInfo::getFileTypeString(f.enum_type);
+        f.size_type = f.type.size();
         res = true;
     }
     catch (const std::exception& e) {

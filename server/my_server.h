@@ -102,7 +102,7 @@ struct MyServer
                 size_t request_length = SerDes::serialize(response_buf, response_dir, response_cmd);
                 
                 // Send response
-                boost::asio::write(sock, response_buf);
+                assert(boost::asio::write(sock, response_buf) == request_length);
                 
                 std::cout << "Response sent successfully" << std::endl;
             }

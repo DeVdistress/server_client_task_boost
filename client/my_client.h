@@ -80,36 +80,45 @@ struct MyClient
 				{
 					boost::system::error_code error;
 					
-					// Read at least header size
+					// Read header size
 					if (buf_r.size() < (sizeof(SerDes::TypeCmd) + sizeof(size_t)))
 					{
-						size_t bytes = boost::asio::read(s, buf_r, 
-							boost::asio::transfer_at_least(
-								sizeof(SerDes::TypeCmd) + sizeof(size_t) - buf_r.size()), 
-							error);
-						
-						if (error == boost::asio::error::eof)
-						{
-							std::cout << "Server closed connection" << std::endl;
-							return 0;
+						if (total_size == 0) {
+							size_t bytes = boost::asio::read(s, buf_r,
+								boost::asio::transfer_exactly(
+									sizeof(SerDes::TypeCmd) + sizeof(size_t)),
+								error);
+
+							if (error == boost::asio::error::eof)
+							{
+								std::cout << "Server closed connection" << std::endl;
+								return 0;
+							}
+							else if (error)
+								throw boost::system::system_error(error);
+
+							total_size = SerDes::deserialize(buf_r, dir, response_cmd, true);
 						}
-						else if (error)
-							throw boost::system::system_error(error);
-					}
+						else {
+							size_t bytes = boost::asio::read(s, buf_r,
+								boost::asio::transfer_exactly(
+									total_size - (sizeof(SerDes::TypeCmd) + sizeof(size_t))), error);
 
-					// If we haven't read the total size yet
-					if (total_size == 0 && buf_r.size() >= (sizeof(SerDes::TypeCmd) + sizeof(size_t)))
-					{
-
-						// Read and Deserialize header to get total size
-						total_size = SerDes::deserialize(buf_r, dir, response_cmd);
+							if (error == boost::asio::error::eof)
+							{
+								std::cout << "Server closed connection" << std::endl;
+								return 0;
+							}
+							else if (error)
+								throw boost::system::system_error(error);
+						}
 					}
 
 					// If we have the full message
-					if (total_size > 0 && buf_r.size() >= total_size)
+					if (total_size > 0 && buf_r.size() == total_size - (sizeof(SerDes::TypeCmd) + sizeof(size_t)))
 					{	
 						// Deserialize the complete message
-						SerDes::deserializeN(buf_r, dir, response_cmd);
+						SerDes::deserialize(buf_r, dir, response_cmd);
 						
 						std::cout << "get list of dir = '" << dir.first << "'" << std::endl;
 						std::cout << "--------------------" << std::endl;
@@ -120,12 +129,6 @@ struct MyClient
 						buf_r.consume(buf_r.size());
 						total_size = 0;
 						break;
-					}
-					
-					// If we have data but not enough, continue reading
-					if (buf_r.size() > 0 && total_size > 0 && buf_r.size() < total_size)
-					{
-						// Continue reading in next iteration
 					}
 				}
 			}
