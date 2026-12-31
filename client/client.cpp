@@ -16,6 +16,9 @@ int main(int argc, char** argv)
     char *host = argv[1];
     char *port = argv[2];
 
+    // for right print russian without wchar
+    SetConsoleOutputCP(CP_UTF8);
+
     MyClient cl;
     cl.work(host, port);
 

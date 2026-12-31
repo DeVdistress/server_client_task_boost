@@ -9,12 +9,12 @@
 
 void testFileList() {
     DirListType tmp, tmp2;
-    GetFilesList::getInstance().getFilesList("D:/", tmp);
-    //GetFilesList::printIt(tmp);
-    GetFilesList::getInstance().getFilesList("D:/", tmp);
-    //GetFilesList::printIt(tmp);
+    GetFilesList::getInstance().getFilesList("E:/", tmp);
+    GetFilesList::printIt(tmp);
+    GetFilesList::getInstance().getFilesList("F:/", tmp);
+    GetFilesList::printIt(tmp);
     GetFilesList::getInstance().getFilesList("C:/boost/boost_1_93_0", tmp);
-    //GetFilesList::printIt(tmp);
+    GetFilesList::printIt(tmp);
     GetFilesList::getInstance().getFilesList("C:/Python/Python315", tmp);
     GetFilesList::printIt(tmp);
 
@@ -43,6 +43,9 @@ void testFileList() {
     int main(int argc, char* argv[])
     {
         int port = 0;
+
+        // for right print russian without wchar
+        SetConsoleOutputCP(CP_UTF8);
 
     #if defined(TEST_IS_WORKING)
         testFileList();

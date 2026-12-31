@@ -19,18 +19,18 @@ bool GetFilesList::exploreFolder(const std::string& name)
 
         // Check cache before exploring
         if (!this->cash.isValid(tmp.first)) {
-            try {
+            
                 for (auto const& entry : fs::directory_iterator(path)) {
-                    FileInfo tmp_f_i;
-                    getFileStatus(entry.path(), tmp_f_i);
-                    tmp.second.emplace_back(std::move(tmp_f_i));
+                    try {
+                        FileInfo tmp_f_i;
+                        getFileStatus(entry.path(), tmp_f_i);
+                        tmp.second.emplace_back(std::move(tmp_f_i));
+                    }
+                    catch (const std::exception& e) {
+                        std::cerr << "Error exploring directory: " << e.what() << std::endl;
+                    }
                 }
-                this->cash.setList(tmp);
-            }
-            catch (const std::exception& e) {
-                std::cerr << "Error exploring directory: " << e.what() << std::endl;
-                return false;
-            }
+                this->cash.setList(tmp);     
         }
         res = true;
     }
@@ -79,7 +79,7 @@ bool GetFilesList::getFileStatus(const fs::path& name, FileInfo& f)
         else {
             f.enum_type = FileInfo::TypeFile::unknown;
         }
-        f.name = name.filename().string();
+        f.name = name.filename().u8string();
         f.size_name = f.name.size();
         f.type = FileInfo::getFileTypeString(f.enum_type);
         f.size_type = f.type.size();
