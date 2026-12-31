@@ -3,9 +3,21 @@
 #include "my_server.h"
 #include "get_files_list.h"
 #include "ser_des.h"
+#include "work_with_ip.h"
 
-// #define TEST_IS_WORKING
+#define TEST_IS_WORKING
 #define THIS_ONE_HAS_MAIN
+
+void testGetIp() {
+    try {
+        for (const auto& bcast : WorkWithIp::get_broadcast_addresses()) {
+            std::cout << WorkWithIp::to_string(bcast) << '\n';
+        }
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << '\n';
+    }
+}
 
 void testFileList() {
     DirListType tmp, tmp2;
@@ -48,6 +60,7 @@ void testFileList() {
         SetConsoleOutputCP(CP_UTF8);
 
     #if defined(TEST_IS_WORKING)
+        testGetIp();
         testFileList();
     #endif
 
